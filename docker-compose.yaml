@@ -1,0 +1,27 @@
+# Phase 5: Containerized Deployment
+
+services:
+  ameie-engine:
+    build: .
+    container_name: ameie-engine
+    ports:
+      - "8000:8000"
+    environment:
+      - XAI_API_KEY=${XAI_API_KEY}
+    volumes:
+      - .:/app
+    depends_on:
+      - milvus
+
+  milvus:
+    image: milvusdb/milvus:v2.3.22
+    container_name: ameie-milvus
+    ports:
+      - "19530:19530" # gRPC Access Port
+      - "9091:9091"   # HTTP Administrative/Metrics Port
+    command: milvus run standalone
+    volumes:
+      - milvus_data:/var/lib/milvus
+
+volumes:
+  milvus_data:
